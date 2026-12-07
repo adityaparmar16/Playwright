@@ -9,7 +9,7 @@
       "Costruire e gestire cucine e profili di tracciamento per questa tree. Visualizzare i dati sui rifiuti a livello di tree.",
       "Cruscotto analitico",
       "CUCINE E PROFILI",
-      "Sejal Unit # GESTIONE",
+      "Deepak test GESTIONE",
       "Waste Not #.#"
     ],
     "dashboard": [
@@ -27,6 +27,7 @@
       "Cucine",
       "D",
       "DATA DI SCADENZA:",
+      "Deepak test (#)",
       "dove è andato",
       "Impatto dei rifiuti",
       "Imperiale",
@@ -50,7 +51,6 @@
       "Scarti e avanzi dei piatti",
       "Scarti vari",
       "SCHEDA",
-      "Sejal Unit # (#)",
       "Selezionare una Cucine",
       "Selezionare una Profili",
       "Selezionare una Tablets",
@@ -74,6 +74,7 @@
       "A*",
       "Annullare",
       "Creare",
+      "Deepak test (#)",
       "È possibile inserire più indirizzi e-mail separati da punto e virgola.",
       "Intervallo di date*",
       "Invia ora",
@@ -85,7 +86,6 @@
       "Report programmati",
       "REPORT PROGRAMMATI",
       "Scarica il tuo rapporto “Waste Not”",
-      "Sejal Unit # (#)",
       "Verificare che tutti gli indirizzi e-mail siano scritti correttamente."
     ],
     "reportsSchedule": [
@@ -93,6 +93,7 @@
       "A*",
       "Annullare",
       "Creare",
+      "Deepak test (#)",
       "È possibile inserire più indirizzi e-mail separati da punto e virgola.",
       "Frequenza di invio*",
       "Fuso orario*",
@@ -108,7 +109,6 @@
       "Report programmati",
       "REPORT PROGRAMMATI",
       "Scarica il tuo rapporto programmato “Waste Not”",
-      "Sejal Unit # (#)",
       "Seleziona un fuso orario",
       "Settimana corrente: Lunedì - Domenica",
       "Settimanale",
@@ -119,5 +119,6 @@
       "L'e-mail è stata inviata all'indirizzo di posta elettronica registrato; si prega di scaricare il file da lì."
     ]
   },
-  "createdAt": "2026-11-20T12:39:50.227Z"
+  "createdAt": "2026-11-20T12:39:50.227Z",
+  "updatedAt": "2026-12-07T19:00:58.864Z"
 }

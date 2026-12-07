@@ -7,9 +7,9 @@
   "screens": {
     "home": [
       "Analyse-Dashboard",
+      "Deepak test MANAGEMENT",
       "Erstellen und verwalten Sie Küchen und Verfolgungsprofile für diese tree. Abfalldaten auf Ebene der tree anzeigen.",
       "KÜCHEN & PROFILE",
-      "Sejal Unit # MANAGEMENT",
       "Waste Not #.#"
     ],
     "dashboard": [
@@ -28,6 +28,7 @@
       "Datenschutzrichtlinien",
       "Datumsauswahl löschen",
       "DATUMSBEREICH:",
+      "Deepak test (#)",
       "Di.",
       "Do.",
       "Durchschnittlich erfasste Lebensmittelabfälle pro Tag",
@@ -52,7 +53,6 @@
       "Sa.",
       "Schalen, Knochen, Eierschalen",
       "Schlechte Qualität",
-      "Sejal Unit # (#)",
       "So.",
       "Tablets",
       "Teller Abfall",
@@ -78,6 +78,7 @@
       "Bis*",
       "Bitte überprüfen Sie, ob alle E-Mail-Adressen richtig geschrieben sind.",
       "Datumsbereich*",
+      "Deepak test (#)",
       "Erstellen",
       "Geplante Berichte",
       "Ihren „Waste Not“-Bericht herunterladen",
@@ -85,7 +86,6 @@
       "Jetzt senden",
       "Nachricht (optional)",
       "Planung von Berichten",
-      "Sejal Unit # (#)",
       "Sie können mehrere E-Mail-Adressen eingeben, in dem Sie diese durch Semikolons trennen.",
       "Wann*",
       "Weitere Informationen"
@@ -98,6 +98,7 @@
       "Bis*",
       "Bitte überprüfen Sie, ob alle E-Mail-Adressen richtig geschrieben sind.",
       "Datumsbereich*",
+      "Deepak test (#)",
       "Erstellen",
       "Geplante Berichte",
       "Jeden Tag",
@@ -106,7 +107,6 @@
       "Monatlich",
       "Nachricht (optional)",
       "Planung von Berichten",
-      "Sejal Unit # (#)",
       "Sie haben # Stunden Zeit, um Ihren Bericht herunterzuladen.",
       "Sie können mehrere E-Mail-Adressen eingeben, in dem Sie diese durch Semikolons trennen.",
       "Täglich",
@@ -122,5 +122,6 @@
       "Die E-Mail wurde an Ihre registrierte E-Mail-Adresse gesendet. Bitte laden Sie die Datei von dort herunter."
     ]
   },
-  "createdAt": "2026-11-20T12:38:11.772Z"
+  "createdAt": "2026-11-20T12:38:11.772Z",
+  "updatedAt": "2026-12-07T19:00:58.861Z"
 }

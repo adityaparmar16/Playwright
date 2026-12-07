@@ -6,9 +6,9 @@
   "capturedAt": "2026-11-20T12:41:34.900Z",
   "screens": {
     "home": [
+      "Deepak test ZARZĄDZANIE",
       "KUCHNIE I PROFILE",
       "Pulpit analityczny",
-      "Sejal Unit # ZARZĄDZANIE",
       "Twórz kuchnie i profile śledzenia dla tej treeoraz zarządzaj nimi. Wyświetlanie danych dotyczących odpadów na poziomie tree.",
       "Waste Not #.#"
     ],
@@ -19,6 +19,7 @@
       "Bezpieczeństwo żywności",
       "C",
       "Copyright © # Bon Appétit Management Company. Wszelkie prawa zastrzeżone",
+      "Deepak test (#)",
       "do",
       "Dokarmianie zwierząt",
       "Imperialny",
@@ -42,7 +43,6 @@
       "rodzaj odpadów",
       "S",
       "Ś",
-      "Sejal Unit # (#)",
       "Skórki, kości, skorupki",
       "Słaba jakość",
       "Ślad węglowy",
@@ -73,12 +73,12 @@
     "reportsNow": [
       "*Wymagane.",
       "Anuluj",
+      "Deepak test (#)",
       "Do*",
       "Kiedy*",
       "Możesz wprowadzić wiele adresów e-mail oddzielonych średnikami.",
       "PLAN RAPORTÓW",
       "Pobierz raport „Waste not\"",
-      "Sejal Unit # (#)",
       "Temat*",
       "teraz",
       "Upewnij się, że wszystkie adresy e-mail są poprawne.",
@@ -97,6 +97,7 @@
       "Co tydzień",
       "Codziennie",
       "Częstotliwość dostarczania*",
+      "Deepak test (#)",
       "Do*",
       "Każdego dnia",
       "Każdego dnia tygodnia",
@@ -106,7 +107,6 @@
       "plan",
       "PLAN RAPORTÓW",
       "Pobierz zaplanowany raport \"Waste Not\"",
-      "Sejal Unit # (#)",
       "Strefa czasowa*",
       "Temat*",
       "Upewnij się, że wszystkie adresy e-mail są poprawne.",
@@ -121,5 +121,6 @@
       "Wiadomość została wysłana na zarejestrowany adres e-mail, z którego należy pobrać plik."
     ]
   },
-  "createdAt": "2026-11-20T12:41:34.900Z"
+  "createdAt": "2026-11-20T12:41:34.900Z",
+  "updatedAt": "2026-12-07T19:00:58.867Z"
 }

@@ -8,7 +8,7 @@
     "home": [
       "Créer et gérer des cuisines et des profils de suivi pour cette tree. Afficher les données sur les déchets de niveau tree.",
       "CUISINES ET PROFILS",
-      "Sejal Unit # GESTION",
+      "Deepak test GESTION",
       "Tableau de bord des analyses",
       "Waste Not #.#"
     ],
@@ -24,6 +24,7 @@
       "CUISINES",
       "D",
       "Déchets totaux",
+      "Deepak test (#)",
       "Demande Liée à la Confidentialité",
       "Droits d’Auteur © # Bon Appétit Management Company. Tous Droits Réservés.",
       "Effacer",
@@ -53,7 +54,6 @@
       "Restes du service traiteur",
       "S",
       "Salubrité alimentaire",
-      "Sejal Unit # (#)",
       "Sélectionner un CUISINES",
       "Sélectionner un PROFILS",
       "Sélectionner un Tablettes",
@@ -76,6 +76,7 @@
       "Assurez-vous que toutes les adresses électroniques sont correctement orthographiées.",
       "Créer",
       "Date et heure*",
+      "Deepak test (#)",
       "Destinataires*",
       "Envoyer maintenant",
       "maintenant",
@@ -85,7 +86,6 @@
       "PLANIFIER LES RAPPORTS",
       "Pour plus de renseignements",
       "Rapports planifiés",
-      "Sejal Unit # (#)",
       "Télécharger votre rapport Waste Not",
       "Vous pouvez entrer plusieurs adresses électroniques séparées par des points-virgules."
     ],
@@ -98,6 +98,7 @@
       "Chaque jour de la semaine",
       "Créer",
       "Date et heure*",
+      "Deepak test (#)",
       "Destinataires*",
       "Fréquence d’envoi",
       "Fuseau horaire*",
@@ -107,7 +108,6 @@
       "PLANIFIER LES RAPPORTS",
       "Pour plus de renseignements",
       "Rapports planifiés",
-      "Sejal Unit # (#)",
       "Sélectionnez un fuseau horaire",
       "Semaine en cours : Du lundi au dimanche",
       "Télécharger votre rapport Waste Not",
@@ -121,5 +121,6 @@
       "Le courrier a été envoyé à votre ID de courriel enregistré, veuillez télécharger le fichier à partir de là."
     ]
   },
-  "createdAt": "2026-11-20T12:37:29.741Z"
+  "createdAt": "2026-11-20T12:37:29.741Z",
+  "updatedAt": "2026-12-07T19:00:58.852Z"
 }

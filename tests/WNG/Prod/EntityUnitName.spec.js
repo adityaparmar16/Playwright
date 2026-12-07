@@ -5,7 +5,7 @@ dotenv.config();
 import { LoginPage, DashboardPage, ReportsPage, getDashboardDateRanges, getEntityUnitId, fetchDashboardMetrics } from '../../../Page/GlobalPage.js';
 import { testData } from '../../../utils/testData.js';
 
-const UNIT_NAME = testData.unitName('PROD', 'ENTITY', 'Sejal Unit 01');
+const UNIT_NAME = testData.unitName('PROD', 'ENTITY', 'Deepak test');
 const EMAIL_ID  = testData.reportEmail;
 const SCHEDULES = testData.schedules;
 

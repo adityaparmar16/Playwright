@@ -8,8 +8,8 @@
     "home": [
       "Analitik Kontrol Paneli",
       "Bu tree için Mutfaklar ve İzleme Profilleri oluşturun ve yönetin.tree düzeyinde atık verilerini görüntüleyin.",
+      "Deepak test YÖNETİM",
       "MUTFAKLAR & PROFİLLER",
-      "Sejal Unit # YÖNETİM",
       "Waste Not #.#"
     ],
     "dashboard": [
@@ -26,6 +26,7 @@
       "CMT",
       "Çöp Sahası",
       "CUM",
+      "Deepak test (#)",
       "Düşük Kalite",
       "Endüstriyel Kullanımlar",
       "Fazla Üretim",
@@ -54,7 +55,6 @@
       "PZT",
       "RAPORLAR",
       "SAL",
-      "Sejal Unit # (#)",
       "Servis Atıkları",
       "Su Ayakizi",
       "Tabak Atıkları",
@@ -75,6 +75,7 @@
       "'Waste Not' Raporunuzu İndirin",
       "*Gerekli.",
       "Daha fazla bilgi",
+      "Deepak test (#)",
       "için*",
       "İptal",
       "Konu*",
@@ -85,7 +86,6 @@
       "Oluştur",
       "Planlanmış Raporlar",
       "RAPOR PLANLA",
-      "Sejal Unit # (#)",
       "Şimdi",
       "Şimdi Gönder",
       "Tarih Aralığı*"
@@ -95,6 +95,7 @@
       "Aylık",
       "Bir saat dilimi seçin",
       "Daha fazla bilgi",
+      "Deepak test (#)",
       "Güncel Hafta: Pazartesi - Pazar",
       "Günlük",
       "Hafta İçi Her Gün",
@@ -113,7 +114,6 @@
       "Planlanmış Raporlar",
       "RAPOR PLANLA",
       "Raporunuzu indirmek için # saatiniz olacak.",
-      "Sejal Unit # (#)",
       "Teslimat Sıklığı*",
       "Veri Tarih Aralığı*",
       "Zaman Dilimi*"
@@ -122,5 +122,6 @@
       "Kayıtlı e-posta kimliğinize posta gönderildi, lütfen dosyayı oradan indirin."
     ]
   },
-  "createdAt": "2026-11-20T12:40:42.164Z"
+  "createdAt": "2026-11-20T12:40:42.164Z",
+  "updatedAt": "2026-12-07T19:00:58.866Z"
 }

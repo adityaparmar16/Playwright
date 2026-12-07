@@ -12,6 +12,8 @@ SELECT
 
     c.sector_name   AS complex_sector,
     cc.sector_name  AS costcenter_sector,
+    cs.team_description  AS complex_sector_desc,     -- readable name from wn_sector
+    ccs.team_description AS costcenter_sector_desc,
 
     c.division_name AS complex_division,
     cc.division_name AS costcenter_division,
@@ -25,6 +27,9 @@ SELECT
 FROM cafemanager.wn_complex c
 JOIN cafemanager.wn_costcenter cc
     ON c.team_name = cc.complex_name
+-- sector code (e.g. F00000) -> sector name (e.g. "Eurest Sector")
+LEFT JOIN cafemanager.wn_sector cs  ON cs.team_name  = c.sector_name
+LEFT JOIN cafemanager.wn_sector ccs ON ccs.team_name = cc.sector_name
 
 WHERE
     cc.status = 0      -- active cost centers only: delta doesn't handle inactive ones (status = 1)
@@ -79,6 +84,31 @@ WHERE
 const FIELDS = ["sector", "division", "region", "district"];
 
 
+// "Eurest Sector (F00000)"; just the code if it isn't in wn_sector; "(no sector)" if empty
+function sectorLabel(code, name) {
+  if (code == null || code === "") return "(no sector)";
+  return name ? `${name} (${code})` : `${code} (not in wn_sector)`;
+}
+
+// Groups the mismatched complexes by the complex's sector (the value cost centers get updated to),
+// e.g. "  Sector A (2 complexes, 5 cost centers): Complex 1, Complex 2"
+function sectorSummary(mismatches) {
+  const bySector = new Map(); // sector -> Map(complex -> cost center count)
+  for (const row of mismatches) {
+    const sector = sectorLabel(row.complex_sector, row.complex_sector_desc);
+    if (!bySector.has(sector)) bySector.set(sector, new Map());
+    const complexes = bySector.get(sector);
+    complexes.set(row.complex_name, (complexes.get(row.complex_name) || 0) + 1);
+  }
+  return [...bySector]
+    .sort(([a], [b]) => String(a).localeCompare(String(b)))
+    .map(([sector, complexes]) => {
+      const ccCount = [...complexes.values()].reduce((a, b) => a + b, 0);
+      return `      ${sector} (${complexes.size} complex${complexes.size === 1 ? "" : "es"}, ${ccCount} cost center${ccCount === 1 ? "" : "s"}): ${[...complexes.keys()].join(", ")}`;
+    })
+    .join("\n");
+}
+
 function buildDiff(mismatches) {
   const diff = [];
 
@@ -91,11 +121,13 @@ function buildDiff(mismatches) {
       if (oldValue !== newValue) {
         diff.push({
           costcenter_id: row.costcenter_id,
+          complex_sector: row.complex_sector ?? null,
+          complex_sector_name: row.complex_sector_desc ?? null,
           complex_name: row.complex_name,
           costcenter_name: row.costcenter_name,
           field,
-          current_value: oldValue ?? null,
-          will_become: newValue ?? null,
+          current_value: field === "sector" ? sectorLabel(oldValue, row.costcenter_sector_desc) : oldValue ?? null,
+          will_become: field === "sector" ? sectorLabel(newValue, row.complex_sector_desc) : newValue ?? null,
         });
       }
     }
@@ -137,9 +169,10 @@ test("Fix complex vs costcenter hierarchy mismatches", async ({}, testInfo) => {
   console.log(`
     Mismatches found: ${mismatches.length}
     Field-level changes: ${diff.length}
-    Complexes: ${
-      [...new Set(mismatches.map((x) => x.complex_name))].join(", ") || "None"
-    }
+    Complexes: ${new Set(mismatches.map((x) => x.complex_name)).size}
+
+    Complexes by sector:
+${sectorSummary(mismatches)}
 
     By field:
       Sector: ${diff.filter((d) => d.field === "sector").length}
@@ -205,6 +238,8 @@ test("Fix complex vs costcenter hierarchy mismatches", async ({}, testInfo) => {
 
         c.sector_name AS complex_sector,
         cc.sector_name AS costcenter_sector,
+        cs.team_description  AS complex_sector_desc,
+        ccs.team_description AS costcenter_sector_desc,
 
         c.division_name AS complex_division,
         cc.division_name AS costcenter_division,
@@ -218,6 +253,8 @@ test("Fix complex vs costcenter hierarchy mismatches", async ({}, testInfo) => {
      FROM cafemanager.wn_complex c
      JOIN cafemanager.wn_costcenter cc
        ON c.team_name = cc.complex_name
+     LEFT JOIN cafemanager.wn_sector cs  ON cs.team_name  = c.sector_name
+     LEFT JOIN cafemanager.wn_sector ccs ON ccs.team_name = cc.sector_name
 
      WHERE cc.id IN (${idList})
 
@@ -248,6 +285,9 @@ test("Fix complex vs costcenter hierarchy mismatches", async ({}, testInfo) => {
   if (remaining.length > 0) {
     console.log(`
     ❌ ${remaining.length} mismatch(es) still remain after update.
+
+    Remaining complexes by sector:
+${sectorSummary(remaining)}
 
     Backup available at:
     cafemanager.${backupTable}

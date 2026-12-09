@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import dotenv from "dotenv";
-import { fetchWithRetry, parseWastes, requireEnv, validateWasteRecord } from "../../../utils/apiHelper.js";
+import { fetchWithRetry, parseWastes, apiEnv, apiBaseUrl, validateWasteRecord } from "../../../utils/apiHelper.js";
 
 dotenv.config();
 
@@ -13,7 +13,8 @@ const d = (n) =>
 const end = d(1);
 const start = d(366);
 
-const BASE_URL = requireEnv("BAMCO_PROD_API_URL");
+const ENV = apiEnv();                    // API_ENV=prod (default) | dev | stag | newput
+const BASE_URL = apiBaseUrl("BAMCO");    // BAMCO_<ENV>_API_URL
 
 const fields = [
   "id",
@@ -67,9 +68,9 @@ const common = {
     ...params,
   })}`;
 
-  const file = `tests/downloads/bamco-${name}.json`;
+  const file = `tests/downloads/bamco-${ENV.toLowerCase()}-${name}.json`;
 
-  test(`API ${name}`, async () => {
+  test(`API ${name} [${ENV}]`, async () => {
 
     console.log("\n==================================================");
     console.log(`🚀 TEST STARTED : ${name}`);

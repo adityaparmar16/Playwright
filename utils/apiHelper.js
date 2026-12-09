@@ -13,13 +13,36 @@ export function requireEnv(name) {
   return value;
 }
 
+// ── Which API environment to test ────────────────────────────────
+// API_ENV=prod (default) | dev | stag | newput   e.g.  API_ENV=newput npx playwright test tests/WNT/API
+export const API_ENVS = ["PROD", "DEV", "STAG", "NEWPUT"];
+
+export function apiEnv() {
+  const env = String(process.env.API_ENV || "prod").trim().toUpperCase();
+  if (!API_ENVS.includes(env)) {
+    throw new Error(`Unknown API_ENV "${process.env.API_ENV}" – use one of: ${API_ENVS.map((e) => e.toLowerCase()).join(", ")}`);
+  }
+  return env;
+}
+
+/** Base URL for an app in the selected environment, e.g. apiBaseUrl("COMPASS") -> COMPASS_NEWPUT_API_URL */
+export function apiBaseUrl(app) {
+  return requireEnv(`${app}_${apiEnv()}_API_URL`);
+}
+
+// Credentials: an environment-specific value (e.g. API_BASIC_USERNAME_NEWPUT) wins over the shared one.
+const envVar = (name) => {
+  const specific = process.env[`${name}_${apiEnv()}`];
+  return specific !== undefined && specific !== "" ? specific : requireEnv(name);
+};
+
 function authHeaders() {
-  const user = requireEnv("API_BASIC_USERNAME");
-  const pass = requireEnv("API_BASIC_PASSWORD");
+  const user = envVar("API_BASIC_USERNAME");
+  const pass = envVar("API_BASIC_PASSWORD");
   return {
     Authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString("base64")}`,
-    "Client-Name": requireEnv("CLIENT_NAME"),
-    "Client-Key": requireEnv("CLIENT_KEY"),
+    "Client-Name": envVar("CLIENT_NAME"),
+    "Client-Key": envVar("CLIENT_KEY"),
   };
 }
 

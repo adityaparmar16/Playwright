@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "fs";
 import dotenv from "dotenv";
-import { fetchWithRetry, parseWastes, requireEnv, validateWasteRecord } from "../../../utils/apiHelper.js";
+import { fetchWithRetry, parseWastes, apiEnv, apiBaseUrl, validateWasteRecord } from "../../../utils/apiHelper.js";
 
 dotenv.config();
 
@@ -12,7 +12,8 @@ const d = (n) =>
 
 const end = d(1);
 
-const BASE_URL = requireEnv("COMPASS_PROD_API_URL");
+const ENV = apiEnv();                      // API_ENV=prod (default) | dev | stag | newput
+const BASE_URL = apiBaseUrl("COMPASS");    // COMPASS_<ENV>_API_URL
 
 // Any record with this division_name reports school_id instead of costcenter.
 const SCHOOLS_DIVISION_NAME = "Schools Division";
@@ -56,7 +57,7 @@ const sample = (arr, n = 20) =>
 // `limit` overrides the default page size — compass is capped lower since it's the broadest
 // query and was timing out at limit=1000.
 // `startDaysAgo` overrides the default 366-day (1yr) lookback — compass uses ~3 months.
-const testCases = [
+const PROD_CASES = [
   ["compass", "compass", true, 1000, 191],
   ["complex", "complex=C-27833,C-57269,C-10107", false, 1000, 366],
   // CKH16/CKA22 returned 0 records; CKH10/CKA40 have data in the same regions
@@ -66,23 +67,38 @@ const testCases = [
   ["sector", "sector=F00000,C00000", true, 1000, 366],
 ];
 
-testCases.forEach(([name, query, heavy, limit, startDaysAgo]) => {
+// Lower environments have different data, so they can have their own cases.
+// [name, query, heavy, limit, startDaysAgo, fixedStart?, fixedEnd?]
+const CASES_BY_ENV = {
+  PROD: PROD_CASES,
+  DEV: PROD_CASES,
+  STAG: PROD_CASES,
+  // newput has the same data as Prod, so it runs every Prod case plus the C-58001 check
+  NEWPUT: [
+    ...PROD_CASES,
+    ["complex_C-58001", "complex=C-58001", false, 1000, null, "2025-08-12", "2026-09-15"],
+  ],
+};
+const testCases = CASES_BY_ENV[ENV];
 
-  const caseStart = d(startDaysAgo);
+testCases.forEach(([name, query, heavy, limit, startDaysAgo, fixedStart, fixedEnd]) => {
+
+  const caseStart = fixedStart || d(startDaysAgo);
+  const caseEnd   = fixedEnd || end;
 
   const url =
-    `${BASE_URL}?${query}&start=${caseStart}&end=${end}&limit=${limit}`;
+    `${BASE_URL}?${query}&start=${caseStart}&end=${caseEnd}&limit=${limit}`;
 
-  const file = `tests/downloads/compass-${name}.json`;
+  const file = `tests/downloads/compass-${ENV.toLowerCase()}-${name}.json`;
 
-  test(`API ${name}`, async () => {
+  test(`API ${name} [${ENV}]`, async () => {
 
     if (heavy) {
       test.setTimeout(240000); // broad queries pull more records — give them more room than the default 90s
     }
 
     console.log("\n==================================================");
-    console.log(`🚀 TEST STARTED : ${name}`);
+    console.log(`🚀 TEST STARTED : ${name} [${ENV}]`);
     console.log("==================================================");
 
     console.log(`🌐 API HIT: ${url}`);
@@ -131,7 +147,7 @@ testCases.forEach(([name, query, heavy, limit, startDaysAgo]) => {
 
       // Type / value checks (number, valid date in range, non-empty ids)
       expect(
-        validateWasteRecord(waste, { start: caseStart, end }),
+        validateWasteRecord(waste, { start: caseStart, end: caseEnd }),
         `Bad values in record ${waste.id}`
       ).toEqual([]);
     });

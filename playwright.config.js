@@ -69,6 +69,14 @@ export default defineConfig({
       password: process.env.DB_STAG_PASSWORD,
     },
 
+    // newput-dev (cafemanager-newput.dev.bamcotest.com). Uses DB_NEWPUT_* if set, otherwise the Dev DB.
+    dbnewput: {
+      host: process.env.DB_NEWPUT_HOST || process.env.DB_DEV_HOST,
+      user: process.env.DB_NEWPUT_USER || process.env.DB_DEV_USER,
+      password: process.env.DB_NEWPUT_PASSWORD || process.env.DB_DEV_PASSWORD,
+      usingDevDb: !process.env.DB_NEWPUT_HOST,
+    },
+
     globaldev: {
       host: process.env.GLOBAL_DEV_HOST,
       user: process.env.GLOBAL_DEV_USER,

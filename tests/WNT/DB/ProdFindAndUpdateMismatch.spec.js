@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { queryDatabase } from "../../../utils/db.js";
 import { csv, save } from "../../../utils/dbReport.js";
 
@@ -10,6 +10,10 @@ import { csv, save } from "../../../utils/dbReport.js";
  *
  * To also fix them (updates prod):
  *   CONFIRM_FIX=true npx playwright test ProdFindAndUpdateMismatch --project=chromium
+ *
+ * Result:
+ *   PASS – no mismatches found (or, with CONFIRM_FIX=true, all of them fixed)
+ *   FAIL – mismatches found in a dry run, or some still remain after the fix
  *
  * (Replaces ProdFindOnlyMismatch.spec.js, which was this script's find step on its own.)
  */
@@ -49,6 +53,10 @@ test("Fix C-* mismatches", async ({}, testInfo) => {
     Dry run only — no changes made.
     Review the CSV, then re-run with CONFIRM_FIX=true to update.
     `);
+    // Mismatches exist → the check fails (the CSV above lists them)
+    expect(before.length,
+      `${before.length} tablet profile(s) have a campus_id that doesn't match their kitchen's complex_id – see ${beforeFile}. Re-run with CONFIRM_FIX=true to fix.`
+    ).toBe(0);
     return;
   }
 
@@ -64,11 +72,16 @@ test("Fix C-* mismatches", async ({}, testInfo) => {
 
   const after = await queryDatabase(q, read);
 
-  save(`mismatches_after_${t}.csv`, csv(after));
+  const afterFile = save(`mismatches_after_${t}.csv`, csv(after));
 
   console.log(`
     Before: ${before.length}
     After: ${after.length}
     Fixed: ${before.length - after.length}
   `);
+
+  // The fix must leave no mismatches behind
+  expect(after.length,
+    `${after.length} mismatch(es) still remain after the update – see ${afterFile}`
+  ).toBe(0);
 });

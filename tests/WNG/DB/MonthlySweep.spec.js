@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { queryDatabase } from "../../../utils/db.js";
 import { csv, save } from "../../../utils/dbReport.js";
 
@@ -100,6 +100,10 @@ test("Find & delete wastenot global duplicates", async ({}, testInfo) => {
     Review test-results/wastenot_duplicate_groups.csv, then re-run with
     CONFIRM_DELETE=true to permanently delete the ${idsToDelete.length} duplicate row(s).
     `);
+    // Duplicates exist → the check fails (the CSV lists them)
+    expect(idsToDelete.length,
+      `${idsToDelete.length} duplicate waste_records row(s) found in ${groups.length} group(s) – see test-results/wastenot_duplicate_groups.csv. Re-run with CONFIRM_DELETE=true to delete them.`
+    ).toBe(0);
     return;
   }
 
@@ -117,4 +121,11 @@ test("Find & delete wastenot global duplicates", async ({}, testInfo) => {
   `, db);
 
   console.log(`Deleted ${idsToDelete.length} duplicate waste_records row(s).`);
+
+  // Verify: the same duplicate check must now find nothing
+  const remaining = await queryDatabase(q, db);
+  expect(remaining.length,
+    `${remaining.length} duplicate group(s) still remain after deleting – full deleted rows are in ${backupFile}`
+  ).toBe(0);
+  console.log("✅ No duplicates remain.");
 });

@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { queryDatabase } from "../../../utils/db.js";
 import { csv, save, toSqlDateTime as f } from "../../../utils/dbReport.js";
 
@@ -48,5 +48,15 @@ test("Find & update duplicates", async ({}, testInfo) => {
 
   console.log(`Updated ${ids.length} duplicate ids`);
 
-  save(`updated_duplicates.csv`, csv(updated));
+  const updatedFile = save(`updated_duplicates.csv`, csv(updated));
+
+  // Verify: every duplicate row must now be zeroed out
+  const notUpdated = updated.filter(
+    (r) => r.lbs_waste !== "0.00 lbs" || Number(r.container_fill_level) !== 0
+  );
+  expect(updated.length, `Only ${updated.length} of ${ids.length} duplicate rows were found after the update`).toBe(ids.length);
+  expect(notUpdated.map((r) => r.id),
+    `${notUpdated.length} duplicate row(s) were not zeroed (lbs_waste / container_fill_level) – see ${updatedFile}`
+  ).toEqual([]);
+  console.log("✅ All duplicate rows zeroed.");
 });

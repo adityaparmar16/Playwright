@@ -440,6 +440,14 @@ export default class EmailReporter {
       }
     }
 
+    // Attach the CSVs (duplicates, mismatches, …) saved by tests that failed
+    const csvs = this.failedTestCsvs();
+    attachments.push(...csvs);
+    if (csvs.length) {
+      const note = `<p style="font-family:Arial,sans-serif;font-size:13px;color:#334155">📎 Attached CSV(s) from failed tests: ${csvs.map((c) => c.filename).join(', ')}</p>`;
+      html = html.includes('</body>') ? html.replace('</body>', `${note}</body>`) : html + note;
+    }
+
     await transporter.sendMail({
       from: process.env.SMTP_FROM || process.env.SMTP_USER,
       to: to.join(', '),
@@ -448,6 +456,39 @@ export default class EmailReporter {
       html,
       attachments,
     });
+  }
+
+  /** CSV files attached (testInfo.attachments / dbReport.save) to tests that ended failed, timed out or interrupted. */
+  failedTestCsvs() {
+    if (process.env.REPORT_EMAIL_ATTACH_CSV === 'false') return [];
+    const maxBytes = Number(process.env.REPORT_EMAIL_MAX_CSV_MB || 15) * 1024 * 1024;
+    const seenPaths = new Set();
+    const usedNames = new Set();
+    const out = [];
+    let total = 0;
+
+    for (const { result } of this.results.values()) {
+      if (!['failed', 'timedOut', 'interrupted'].includes(result.status)) continue;
+      for (const a of result.attachments || []) {
+        if (!a.path || seenPaths.has(a.path)) continue;
+        if (a.contentType !== 'text/csv' && !a.path.endsWith('.csv')) continue;
+        if (!fs.existsSync(a.path)) continue;
+        const size = fs.statSync(a.path).size;
+        if (!size) continue;
+        if (total + size > maxBytes) {
+          console.warn(`📧 Skipped ${path.basename(a.path)} – CSV attachments would exceed ${maxBytes / 1024 / 1024} MB`);
+          continue;
+        }
+        seenPaths.add(a.path);
+        total += size;
+
+        let filename = path.basename(a.path);
+        for (let i = 2; usedNames.has(filename); i++) filename = path.basename(a.path, '.csv') + `_${i}.csv`;
+        usedNames.add(filename);
+        out.push({ filename, path: a.path, contentType: 'text/csv' });
+      }
+    }
+    return out;
   }
 }
 
@@ -459,6 +500,8 @@ export default class EmailReporter {
  REPORT_EMAIL_SUBJECT_PREFIX=Automation Test Report   # optional, start of the subject
  REPORT_EMAIL_LABEL=WNG Dev           # optional, replaces the auto suite name in the subject
  REPORT_EMAIL_ATTACH_HTML=true        # attach playwright-report/index.html (default true)
+ REPORT_EMAIL_ATTACH_CSV=true         # attach CSVs saved by failed tests – duplicates, mismatches… (default true)
+ REPORT_EMAIL_MAX_CSV_MB=15           # optional cap on total CSV attachment size
  REPORT_COMPANY=Your Company          # optional, shown in the top bar
  REPORT_TEAM=QA Automation            # optional, top bar + footer (default "QA Automation")
  REPORT_CONTACT=Aditya Parmar (aditya.parmar@ccube.com)   # optional, footer contact line

@@ -1,8 +1,8 @@
-import { test } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { queryDatabase } from "../../../utils/db.js";
 import fs from "fs";
 import path from "path";
-import { csv } from "../../../utils/dbReport.js";
+import { csv, save } from "../../../utils/dbReport.js";
 
 const MISMATCH_QUERY = `
 SELECT
@@ -157,14 +157,8 @@ test("Fix complex vs costcenter hierarchy mismatches", async ({}, testInfo) => {
 
   const diff = buildDiff(mismatches);
 
-  const beforeFile = path.join(
-    process.cwd(),
-    "test-results",
-    `hierarchy_diff_before_${runId}.csv`
-  );
-
-  fs.mkdirSync(path.dirname(beforeFile), { recursive: true });
-  fs.writeFileSync(beforeFile, csv(diff));
+  // save() also attaches the CSV to the report / email
+  const beforeFile = save(`hierarchy_diff_before_${runId}.csv`, csv(diff));
 
   console.log(`
     Mismatches found: ${mismatches.length}
@@ -198,6 +192,10 @@ ${sectorSummary(mismatches)}
     CONFIRM_FIX=true npx playwright test --grep "Fix complex vs costcenter" --project=chromium
     `);
 
+    // Mismatches exist → the check fails (the CSV above lists them)
+    expect(mismatches.length,
+      `${mismatches.length} cost center(s) have a hierarchy that doesn't match their complex – see ${beforeFile}. Re-run with CONFIRM_FIX=true to fix.`
+    ).toBe(0);
     return;
   }
 
@@ -264,13 +262,7 @@ ${sectorSummary(mismatches)}
     db
   );
 
-  const afterFile = path.join(
-    process.cwd(),
-    "test-results",
-    `hierarchy_after_${runId}.csv`
-  );
-
-  fs.writeFileSync(afterFile, csv(after));
+  const afterFile = save(`hierarchy_after_${runId}.csv`, csv(after));
 
   console.log(`
     After-state saved to:
@@ -295,6 +287,9 @@ ${sectorSummary(remaining)}
     Investigate before re-running.
     `);
 
+    expect(remaining.length,
+      `${remaining.length} hierarchy mismatch(es) still remain after the update – backup: cafemanager.${backupTable}`
+    ).toBe(0);
     return;
   }
 

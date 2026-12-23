@@ -18,7 +18,8 @@ export class BamcoPage {
 
         // ── Navigation ───────────────────────────────────────────────
         this.navigation     = page.locator('#navigation');
-        this.wasteNotLink   = page.getByRole('link', { name: 'Waste Not' });
+        // The "Waste Not" menu link (href is /cafemanager/ontrack/dashboard on Dev, Prod and newput)
+        this.wasteNotLink   = page.locator('a[title="Waste Not"]').first();
         this.bonAppetit     = page.getByText('Bon Appétit', { exact: true });
         this.clearAllButton = page.getByText('CLEAR ALL', { exact: true });
 
@@ -46,14 +47,29 @@ export class BamcoPage {
     }
 
     async login(username, password) {
-        await this.usernameInput.pressSequentially(username, { delay: 500 });
-        await this.passwordInput.pressSequentially(password, { delay: 500 });
+        // Enter credentials without them showing up in the report/trace:
+        // fill()/pressSequentially() print the typed value as the step title, an evaluate() does not.
+        await this.enterSecret(this.usernameInput, username);
+        await this.enterSecret(this.passwordInput, password);
         await this.loginButton.click();
     }
 
+    async enterSecret(input, value) {
+        if (!value) throw new Error('Missing login value – check BAMCO_USERNAME / BAMCO_PASSWORD in .env');
+        await input.click();
+        await input.evaluate((el, v) => {
+            const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+            setValue.call(el, v);
+            for (const type of ['keydown', 'keypress', 'input', 'keyup', 'change']) {
+                el.dispatchEvent(new Event(type, { bubbles: true }));
+            }
+        }, value);
+    }
+
     async navigateToWasteNot() {
-        await expect(this.navigation).toContainText('Waste Not');
-        await this.wasteNotLink.click();
+        // Right after login: click the "Waste Not" link directly (no #navigation check first).
+        // Waits up to 30s for it, since Dev can be slow to load after login.
+        await this.wasteNotLink.click({ timeout: 30000 });
     }
 
     async assertFiltersVisible() {

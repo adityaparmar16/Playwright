@@ -18,7 +18,8 @@ export class BamcoPage {
 
         // ── Navigation ───────────────────────────────────────────────
         this.navigation     = page.locator('#navigation');
-        this.wasteNotLink   = page.getByRole('link', { name: 'Waste Not' });
+        // The "Waste Not" menu link (href is /cafemanager/ontrack/dashboard on Dev, Prod and newput)
+        this.wasteNotLink   = page.locator('a[title="Waste Not"]').first();
         this.bonAppetit     = page.getByText('Bon Appétit', { exact: true });
         this.clearAllButton = page.getByText('CLEAR ALL', { exact: true });
 
@@ -52,8 +53,9 @@ export class BamcoPage {
     }
 
     async navigateToWasteNot() {
-        await expect(this.navigation).toContainText('Waste Not');
-        await this.wasteNotLink.click();
+        // Right after login: click the "Waste Not" link directly (no #navigation check first).
+        // Waits up to 30s for it, since Dev can be slow to load after login.
+        await this.wasteNotLink.click({ timeout: 30000 });
     }
 
     async assertFiltersVisible() {

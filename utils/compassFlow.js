@@ -53,7 +53,9 @@ export async function runCompassFlow({ page, admin, url, dbConfig, nowSubject, s
     await checkTrackingCalendar(compass, admin);
     await compass.checkCalendarPreviousMonth();
     await validateWasteTrend({ compass, page, admin, dbConfig });
-    await sendNowIfEnabled({ compass, admin, nowSubject, reportEmail });
+    if (await sendNowIfEnabled({ compass, admin, nowSubject, reportEmail })) {
+      await sendNowHigherLevel({ compass, admin, nowSubject, reportEmail });
+    }
     return;
   }
 
@@ -64,6 +66,7 @@ export async function runCompassFlow({ page, admin, url, dbConfig, nowSubject, s
     await compass.checkCalendarPreviousMonth();
     await validateWasteTrend({ compass, page, admin, dbConfig });
     if (await sendNowIfEnabled({ compass, admin, nowSubject, reportEmail })) {
+      await sendNowHigherLevel({ compass, admin, nowSubject, reportEmail });
       // Reload to close the report modal; re-select the complex if the reload cleared it
       await page.reload({ waitUntil: 'domcontentloaded' });
       await compass.assertLoggedIn(admin.expectText);
@@ -84,8 +87,12 @@ export async function runCompassFlow({ page, admin, url, dbConfig, nowSubject, s
   // ── 4–6. Waste trend section: UI vs DB lbs ───────────────────
   await validateWasteTrend({ compass, page, admin, dbConfig });
 
-  // ── 7. Send Now report ───────────────────────────────────────
-  await compass.sendNowReport([reportEmail], nowSubject);
+  // ── 7. Send Now report – complex level, then one level up (district) ──
+  await compass.sendNowReport([reportEmail], nowSubject, { label: `Complex-level Now report (${admin.complexId})` });
+  if (await sendNowHigherLevel({ compass, admin, nowSubject, reportEmail })) {
+    // back to the complex for the scheduled report
+    await checkTrackingCalendar(compass, admin);
+  }
 
   // ── 8. Schedule report ───────────────────────────────────────
   await compass.scheduleReport({
@@ -110,8 +117,40 @@ export async function runCompassFlow({ page, admin, url, dbConfig, nowSubject, s
 async function sendNowIfEnabled({ compass, admin, nowSubject, reportEmail }) {
   if (!admin.sendNow) return false;
   console.log(`📧 Sending Now report for ${admin.label} [${admin.key}] to ${reportEmail}`);
-  await compass.sendNowReport([reportEmail], nowSubject);
+  await compass.sendNowReport([reportEmail], nowSubject, { label: `Complex-level Now report (${admin.complexId || admin.label})` });
   console.log(`✅ Now report sent for ${admin.key}`);
+  return true;
+}
+
+/**
+ * After the complex-level Now report: unselect the complex so the dashboard goes one level up
+ * (district level) and send a Now report from there too. High-level reports broke on Dev after
+ * the PHP upgrade while complex-level ones kept working, so both levels are sent.
+ * Only for admins with access above complex level, i.e. who see the District dropdown;
+ * complex-level admins get just the complex-level report.
+ * Returns true when the higher-level report was sent (the complex is then unselected).
+ */
+async function sendNowHigherLevel({ compass, admin, nowSubject, reportEmail }) {
+  // Complex-level admins don't get the District dropdown – they can only send the complex-level report
+  if (!(await compass.hasFilter('District')) || !(await compass.hasComplexFilter())) {
+    console.log(`↷ ${admin.label} has complex-level access (no District dropdown) – only the complex-level Now report is checked`);
+    return false;
+  }
+  const current = await compass.filterValue('Complex');
+  if (!current || /^All Complexes$/i.test(current)) {
+    console.log(`↷ No complex selected for ${admin.key} – skipping the higher-level Now report`);
+    return false;
+  }
+
+  const scope = await compass.unselectComplex(admin.complexId);
+  const level = scope.district && !/^All /i.test(scope.district) ? `district ${scope.district}`
+    : scope.region && !/^All /i.test(scope.region) ? `region ${scope.region}`
+    : 'all of the admin\'s access';
+  console.log(`⬆️  Unselected complex ${admin.complexId} → now at ${level} (${JSON.stringify(scope)})`);
+
+  console.log(`📧 Sending higher-level Now report for ${admin.label} [${admin.key}] to ${reportEmail}`);
+  await compass.sendNowReport([reportEmail], `${nowSubject} – District level`, { label: `Higher-level Now report (${level})` });
+  console.log(`✅ Higher-level Now report sent for ${admin.key}`);
   return true;
 }
 

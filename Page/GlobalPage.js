@@ -420,14 +420,6 @@ export async function getEntityUnitId(unitName, dbConfig) {
   return pickUnitId(rows, `"${unitName}"`, dbConfig);
 }
 
-export async function getEntityUnitIdByNumber(unitName, idNumber, dbConfig) {
-  const rows = await queryDatabase(
-    `SELECT ${UNIT_COLUMNS} WHERE name = '${sqlString(unitName)}' AND id_number = '${sqlString(idNumber)}' ORDER BY id;`,
-    dbConfig
-  );
-  return pickUnitId(rows, `"${unitName}" (${idNumber})`, dbConfig);
-}
-
 export async function getEntityUnitIdCaseInsensitive(unitName, idNumber, dbConfig) {
   const rows = await queryDatabase(
     `SELECT ${UNIT_COLUMNS} WHERE LOWER(name) = LOWER('${sqlString(unitName)}') AND id_number = '${sqlString(idNumber)}' ORDER BY id;`,

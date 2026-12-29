@@ -252,6 +252,11 @@ export class CompassPage {
         return (await this.filterButton(label).innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
     }
 
+    /** True when a filter dropdown with this label ("District", "Region", ...) is shown for this admin. */
+    async hasFilter(label) {
+        return this.page.getByText(label, { exact: true }).filter({ visible: true }).first().isVisible().catch(() => false);
+    }
+
     /** True when the admin has a Complex filter (complex-level admins don't – their complex is fixed). */
     async hasComplexFilter() {
         return this.page.getByText('Complex', { exact: true }).filter({ visible: true }).first().isVisible().catch(() => false);
@@ -284,6 +289,42 @@ export class CompassPage {
             throw new Error(`Tracking calendar not visible ${context}`);
         }
         console.log(`📅 Tracking calendar visible ${context}`);
+    }
+
+    /**
+     * Unselects the selected complex so the dashboard goes one level up (district level).
+     * Returns the scope it ended on, e.g. { complex: 'All Complexes', district: 'CKH10 ...', region: ... }.
+     */
+    async unselectComplex(complexId) {
+        await this.toggleFilterOption('Complex', complexId);
+        const deadline = Date.now() + 15000;
+        let complex = '';
+        do {
+            complex = await this.filterValue('Complex');
+            if (!complex.includes(complexId)) break;
+            await this.page.waitForTimeout(500);
+        } while (Date.now() < deadline);
+        if (complex.includes(complexId)) throw new Error(`Complex ${complexId} is still selected after unselecting it (filter shows "${complex}")`);
+
+        const scope = { complex };
+        for (const label of ['District', 'Region', 'Division', 'Sector']) {
+            const visible = await this.page.getByText(label, { exact: true }).filter({ visible: true }).first().isVisible().catch(() => false);
+            if (visible) scope[label.toLowerCase()] = await this.filterValue(label);
+        }
+
+        // The breadcrumb ("Flik Sector > Flik Division > United Airlines Region > Kulkarni, S DMF") must now end at the district
+        const breadcrumb = this.page.getByText(/ > /).filter({ visible: true }).first();
+        if (scope.district && !/^All /i.test(scope.district)) {
+            await expect(breadcrumb, `Breadcrumb should end at district "${scope.district}" after unselecting ${complexId}`)
+                .toHaveText(new RegExp(`>\\s*${scope.district.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`), { timeout: 30000 });
+        }
+        scope.breadcrumb = (await breadcrumb.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
+
+        // Let the dashboard reload for the new scope before anything is sent
+        await this.page.waitForTimeout(3000);
+        await this.dashboardBtn.waitFor({ state: 'visible', timeout: 120000 });
+        await expect(this.reportsBtn).toBeVisible({ timeout: 30000 });
+        return scope;
     }
 
     /** Clicks CLEAR ALL and waits until the Kitchen filter is back to "All Kitchens". */
@@ -485,9 +526,16 @@ export class CompassPage {
      * @param {string[]} emails
      * @param {string}   subject
      */
-    async sendNowReport(emails, subject) {
+    async sendNowReport(emails, subject, { label = 'Now report' } = {}) {
         const subjectInput = this.iframeFrame.locator('#subject');
         const sendNowBtn   = this.iframeLocator.getByRole('button', { name: /Send Now/i });
+
+        // A report form left open from an earlier send still holds the old scope – close it via DASHBOARD first,
+        // so REPORTS opens a fresh form for the scope selected now
+        if (await subjectInput.isVisible().catch(() => false)) {
+            await this.dashboardBtn.evaluate(el => el.click());
+            await subjectInput.waitFor({ state: 'hidden', timeout: 30000 }).catch(() => {});
+        }
 
         // Open reports and wait for subject field
         await Promise.all([
@@ -519,6 +567,7 @@ export class CompassPage {
         // clicking entirely and works regardless of viewport position.
         await sendNowBtn.evaluate(el => el.click());
         await this.page.waitForTimeout(3000);
+        console.log(`📨 ${label} sent`);
     }
 
     // ── Schedule Report ────────────────────────────────────────────────

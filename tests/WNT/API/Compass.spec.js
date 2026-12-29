@@ -67,15 +67,32 @@ const PROD_CASES = [
   ["sector", "sector=F00000,C00000", true, 1000, 366],
 ];
 
+const NEWPUT_BROAD = ["compass", "sector", "division"];
+const NEWPUT_BROAD_DAYS = 92;
+// sector (two whole sectors) still hits newput's 504 at 3 months, so it gets 1 month there
+const NEWPUT_DAYS_BY_CASE = { sector: 31 };
+
 // Lower environments have different data, so they can have their own cases.
 // [name, query, heavy, limit, startDaysAgo, fixedStart?, fixedEnd?]
 const CASES_BY_ENV = {
   PROD: PROD_CASES,
-  DEV: PROD_CASES,
+  // Dev's server also 504s on the full compass query over ~6 months, so there it covers the last ~3 months
+  DEV: PROD_CASES.map(([name, query, heavy, limit, startDaysAgo]) =>
+    name === "compass"
+      ? [name, query, heavy, limit, Math.min(startDaysAgo, 92)]
+      : [name, query, heavy, limit, startDaysAgo]
+  ),
   STAG: PROD_CASES,
-  // newput has the same data as Prod, so it runs every Prod case plus the C-58001 check
+  // newput has the same data as Prod, so it runs every Prod case plus the C-58001 check.
+  // Its server is smaller than Prod's: the broadest queries (compass, sector, division) over 6–12 months
+  // hit nginx's 504 Gateway Time-out there, so on newput they cover the last ~3 months and get the
+  // longer "heavy" timeouts.
   NEWPUT: [
-    ...PROD_CASES,
+    ...PROD_CASES.map(([name, query, heavy, limit, startDaysAgo]) =>
+      NEWPUT_BROAD.includes(name)
+        ? [name, query, true, limit, Math.min(startDaysAgo, NEWPUT_DAYS_BY_CASE[name] ?? NEWPUT_BROAD_DAYS)]
+        : [name, query, heavy, limit, startDaysAgo]
+    ),
     ["complex_C-58001", "complex=C-58001", false, 1000, null, "2025-08-12", "2026-09-15"],
   ],
 };
